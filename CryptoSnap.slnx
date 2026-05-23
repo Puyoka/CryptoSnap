@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CryptoSnap.Tests/CryptoSnap.Tests.csproj" />
+  <Project Path="CryptoSnap/CryptoSnap.csproj" />
+</Solution>

@@ -1,0 +1,44 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# User-specific settings
+appsettings.local.json
+appsettings.*.local.json
+
+# Database
+*.sqlite
+*.db
+*.sqlite-shm
+*.sqlite-wal
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# Generated export files
+*.xlsx
+*.pdf
+
+# Claude Code local settings
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test results
+TestResults/
+*.trx
+*.coveragexml
