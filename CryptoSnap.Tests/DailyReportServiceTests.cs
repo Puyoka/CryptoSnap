@@ -80,4 +80,47 @@ public class DailyReportServiceTests
         // 47_100 * 387.25 = 18_238_575 → "18,238,575"
         Assert.Matches(@"\d{1,3}(,\d{3})+", result);
     }
+
+    // ── Phase 2: WithPrevious ──────────────────────────────────────────────────
+
+    [Fact]
+    public void GenerateReport_WithPrevious_ComputesPositiveDelta()
+    {
+        var sut = new DailyReportService();
+        // BTC prev: 90_000 → most: 94_200
+        // (94200 - 90000) / 90000 * 100 = 4.666...% → "+4.7%"
+        var prev = new Dictionary<string, decimal> { ["BTC"] = 90_000m, ["ETH"] = 3_420m };
+
+        var result = sut.GenerateReport(DefaultEntries(), DefaultRate, prev);
+
+        Assert.Contains("+4.7%", result);
+    }
+
+    [Fact]
+    public void GenerateReport_WithPrevious_ComputesNegativeDelta()
+    {
+        var sut = new DailyReportService();
+        // ETH prev: 3_527 → most: 3_420
+        // (3420 - 3527) / 3527 * 100 = -3.033...% → "-3.0%"
+        var prev = new Dictionary<string, decimal> { ["BTC"] = 94_200m, ["ETH"] = 3_527m };
+
+        var result = sut.GenerateReport(DefaultEntries(), DefaultRate, prev);
+
+        Assert.Contains("-3.0%", result);
+    }
+
+    [Fact]
+    public void GenerateReport_WithPrevious_ShowsTotalPortfolioChange()
+    {
+        var sut = new DailyReportService();
+        // prev total: 0.5 * 90_000 + 5 * 3_420 = 45_000 + 17_100 = 62_100 USD
+        // now total:  47_100 + 17_100 = 64_200 USD
+        // delta: +2_100 USD
+        var prev = new Dictionary<string, decimal> { ["BTC"] = 90_000m, ["ETH"] = 3_420m };
+
+        var result = sut.GenerateReport(DefaultEntries(), DefaultRate, prev);
+
+        Assert.Contains("Változás előző naphoz", result);
+        Assert.Contains("+$2,100", result);
+    }
 }
