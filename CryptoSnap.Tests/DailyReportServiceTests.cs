@@ -1,4 +1,3 @@
-using System.Globalization;
 using CryptoSnap.Models;
 using CryptoSnap.Services;
 
@@ -64,11 +63,12 @@ public class DailyReportServiceTests
     [Fact]
     public void GenerateReport_HeaderContainsDateAndUsdHuf()
     {
-        var sut    = new DailyReportService();
-        var result = sut.GenerateReport(DefaultEntries(), DefaultRate);
+        var sut      = new DailyReportService();
+        var before   = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var result   = sut.GenerateReport(DefaultEntries(), DefaultRate);
 
-        Assert.Contains("USD/HUF: 387.25",                         result);
-        Assert.Contains(DateTime.UtcNow.ToString("yyyy-MM-dd"), result);
+        Assert.Contains("USD/HUF: 387.25", result);
+        Assert.Contains(before, result);
     }
 
     [Fact]
