@@ -121,6 +121,6 @@ public class DailyReportServiceTests
         var result = sut.GenerateReport(DefaultEntries(), DefaultRate, prev);
 
         Assert.Contains("Változás előző naphoz", result);
-        Assert.Contains("+$2,100", result);
+        Assert.Contains("+$2,100.00", result);
     }
 }
