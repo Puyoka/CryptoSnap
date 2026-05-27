@@ -135,6 +135,8 @@ public class DailyReportServiceTests
 
         var result = sut.GenerateReport(DefaultEntries(), DefaultRate, prev);
 
-        Assert.Contains("—", result);
+        var lines = result.Split('\n');
+        Assert.Contains(lines, l => l.Contains("ETH") && l.Contains("—"));
+        Assert.DoesNotContain(lines, l => l.Contains("BTC") && l.Contains("—"));
     }
 }
