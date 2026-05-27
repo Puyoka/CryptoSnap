@@ -42,6 +42,7 @@ services.AddScoped<ISnapshotService, SnapshotService>();
 
 services.AddTransient<ExcelExporter>();
 services.AddTransient<PdfExporter>();
+services.AddScoped<IDailyReportService, DailyReportService>();
 
 services.AddOptions();
 services.Configure<Dictionary<string, decimal>>(configuration.GetSection("Portfolio"));
@@ -184,6 +185,45 @@ exportCmd.SetAction(async (parseResult, ct) =>
 });
 
 root.Add(exportCmd);
+
+// daily-report ─────────────────────────────────────────────────────────────────
+
+var previousOpt = new Option<string?>("--previous")
+{
+    Description = "JSON az előző napi USD árakkal: '{\"BTC\":94000,\"ETH\":3420}'",
+    Required    = false,
+};
+
+var dailyReportCmd = new Command("daily-report", "Napi portfolio riport stdout-ra (CCR routine használja)");
+dailyReportCmd.Add(previousOpt);
+
+dailyReportCmd.SetAction(async (parseResult, ct) =>
+{
+    var previousJson = parseResult.GetValue(previousOpt);
+
+    IReadOnlyDictionary<string, decimal>? previousPrices = null;
+    if (previousJson is not null)
+    {
+        previousPrices = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, decimal>>(previousJson)
+            ?? throw new InvalidOperationException("Érvénytelen --previous JSON.");
+    }
+
+    await using var scope = provider.CreateAsyncScope();
+    var sp = scope.ServiceProvider;
+
+    var portfolio = sp.GetRequiredService<IPortfolioService>();
+    var rates     = sp.GetRequiredService<IExchangeRateService>();
+    var reporter  = sp.GetRequiredService<IDailyReportService>();
+
+    var entriesTask = portfolio.BuildPortfolioAsync(ct);
+    var rateTask    = rates.GetUsdToHufRateAsync(ct);
+    await Task.WhenAll(entriesTask, rateTask);
+
+    var report = reporter.GenerateReport(entriesTask.Result, rateTask.Result, previousPrices);
+    Console.Write(report);
+});
+
+root.Add(dailyReportCmd);
 
 return await root.Parse(args).InvokeAsync(null!, CancellationToken.None);
 
