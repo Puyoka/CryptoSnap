@@ -123,4 +123,18 @@ public class DailyReportServiceTests
         Assert.Contains("Változás előző naphoz", result);
         Assert.Contains("+$2,100.00", result);
     }
+
+    // ── Phase 3: Edge cases ────────────────────────────────────────────────────
+
+    [Fact]
+    public void GenerateReport_MissingSymbolInPrevious_ShowsDash()
+    {
+        var sut = new DailyReportService();
+        // ETH nincs a previous dict-ben → Δ1d = "—"
+        var prev = new Dictionary<string, decimal> { ["BTC"] = 94_200m };
+
+        var result = sut.GenerateReport(DefaultEntries(), DefaultRate, prev);
+
+        Assert.Contains("—", result);
+    }
 }
