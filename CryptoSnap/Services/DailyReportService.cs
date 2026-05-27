@@ -51,7 +51,7 @@ public class DailyReportService : IDailyReportService
 
             if (hasPrev)
                 sb.AppendLine(string.Format(Inv,
-                    "{0,-4} │ {1,10:F4} │ {2,8:N0}  │ {3,5} │ {4,10:N2} │ {5,11:N0}",
+                    "{0,-4} │ {1,10:F4} │ {2,8:N0}  │ {3,7} │ {4,10:N2} │ {5,11:N0}",
                     e.Symbol, e.Amount, e.PriceUsd, delta, e.ValueUsd, e.ValueHuf));
             else
                 sb.AppendLine(string.Format(Inv,
@@ -74,9 +74,9 @@ public class DailyReportService : IDailyReportService
         {
             var diff = totalUsd - prevTotalUsd;
             var pct  = diff / prevTotalUsd * 100m;
-            var sign = diff >= 0 ? "+" : "";
+            var sign = diff >= 0 ? "+" : "-";
             sb.AppendLine(string.Format(Inv,
-                "Változás előző naphoz: {0}${1:N2} ({0}{2:F1}%)", sign, diff, pct));
+                "Változás előző naphoz: {0}${1:N2} ({0}{2:F1}%)", sign, Math.Abs(diff), Math.Abs(pct)));
         }
 
         sb.AppendLine();

@@ -204,8 +204,17 @@ dailyReportCmd.SetAction(async (parseResult, ct) =>
     IReadOnlyDictionary<string, decimal>? previousPrices = null;
     if (previousJson is not null)
     {
-        previousPrices = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, decimal>>(previousJson)
-            ?? throw new InvalidOperationException("Érvénytelen --previous JSON.");
+        try
+        {
+            previousPrices = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, decimal>>(previousJson)
+                ?? throw new InvalidOperationException("Érvénytelen --previous JSON.");
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or InvalidOperationException)
+        {
+            Console.Error.WriteLine($"Érvénytelen --previous JSON: {ex.Message}");
+            Console.Error.WriteLine("Helyes formátum: '{\"BTC\":94000,\"ETH\":3420}'");
+            return;
+        }
     }
 
     await using var scope = provider.CreateAsyncScope();
